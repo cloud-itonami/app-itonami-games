@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-games
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gameplatformedge.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-games")
+  (:iri-base "https://itonami.cloud/ns/game-platform-edge#")
+
+  (class :game-platform-edge/XrpcMethod
+    (:extends [:kotoba/Resource])
+    (:implements [:game-platform-edge/DomainGovernedArtifact])
+    (:primary-key :game-platform-edge/methodId)
+    (:required [:game-platform-edge/methodId :game-platform-edge/methodName :game-platform-edge/httpMethod :game-platform-edge/isImplemented :game-platform-edge/forwardTarget :game-platform-edge/processId])
+    (:invariant "Every XrpcMethod must have isImplemented=false and a non-empty forwardTarget.")
+    (:meaning "Defines the boundary between the edge proxy and the MCP router; no method implementation exists within this ontology scope."))
+
+  (class :game-platform-edge/GameProcess
+    (:extends [:kotoba/Resource])
+    (:implements [:game-platform-edge/DomainGovernedArtifact])
+    (:primary-key :game-platform-edge/processId)
+    (:required [:game-platform-edge/processId :game-platform-edge/processName :game-platform-edge/bpmnElementId :game-platform-edge/isActive :game-platform-edge/lastModified])
+    (:invariant "A GameProcess with isActive=true must have at least one linked XrpcMethod.")
+    (:meaning "Ensures BPMN process definitions in games.bpmn are tracked and their activation state is consistent with the edge routing configuration."))
+
+  (class :game-platform-edge/EdgeDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:game-platform-edge/DomainGovernedArtifact])
+    (:primary-key :game-platform-edge/deploymentId)
+    (:required [:game-platform-edge/deploymentId :game-platform-edge/workerName :game-platform-edge/runtime :game-platform-edge/isProduction :game-platform-edge/deployedAt :game-platform-edge/blueprintId :game-platform-edge/methodId])
+    (:invariant "An EdgeDeployment must have exactly one workerName and isProduction must be explicitly set.")
+    (:meaning "Models the Cloudflare Worker deployment topology and its relationship to frontend artifacts and XRPC forwarding targets."))
+
+  (class :game-platform-edge/FrontendArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:game-platform-edge/DomainGovernedArtifact])
+    (:primary-key :game-platform-edge/artifactId)
+    (:required [:game-platform-edge/artifactId :game-platform-edge/filePath :game-platform-edge/language :game-platform-edge/isMigrated :game-platform-edge/migrationDate :game-platform-edge/deploymentId :game-platform-edge/migrationId])
+    (:invariant "A FrontendArtifact with isMigrated=true must have a non-null migrationDate and a linked MigrationRecord.")
+    (:meaning "Tracks the origin and migration history of frontend artifacts from the source repository etzhayyim/root."))
+
+  (class :game-platform-edge/BlueprintDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:game-platform-edge/DomainGovernedArtifact])
+    (:primary-key :game-platform-edge/blueprintId)
+    (:required [:game-platform-edge/blueprintId :game-platform-edge/blueprintName :game-platform-edge/isicCode :game-platform-edge/domainSlug :game-platform-edge/registryVersion])
+    (:invariant "A BlueprintDefinition must have a valid isicCode matching the pattern '^[0-9]{4,5}$'.")
+    (:meaning "Enforces ISIC Rev.5 classification consistency across blueprint definitions and their associated deployments."))
+
+  (class :game-platform-edge/MigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:game-platform-edge/DomainGovernedArtifact])
+    (:primary-key :game-platform-edge/migrationId)
+    (:required [:game-platform-edge/migrationId :game-platform-edge/sourceRevision :game-platform-edge/sourcePath :game-platform-edge/fileCount :game-platform-edge/byteSize :game-platform-edge/migratedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record from migration.edn tracking the extraction of this app from etzhayyim/root."))
+
+  (relation :game-platform-edge/processInvokesMethod
+    (:from :game-platform-edge/GameProcess)
+    (:to :game-platform-edge/XrpcMethod)
+    (:foreign-key :game-platform-edge/processId))
+
+  (relation :game-platform-edge/deploymentServesArtifact
+    (:from :game-platform-edge/EdgeDeployment)
+    (:to :game-platform-edge/FrontendArtifact)
+    (:foreign-key :game-platform-edge/deploymentId))
+
+  (relation :game-platform-edge/blueprintClassifiesDeployment
+    (:from :game-platform-edge/BlueprintDefinition)
+    (:to :game-platform-edge/EdgeDeployment)
+    (:foreign-key :game-platform-edge/blueprintId))
+
+  (relation :game-platform-edge/migrationProducedArtifact
+    (:from :game-platform-edge/MigrationRecord)
+    (:to :game-platform-edge/FrontendArtifact)
+    (:foreign-key :game-platform-edge/migrationId))
+
+  (relation :game-platform-edge/methodForwardedToDeployment
+    (:from :game-platform-edge/XrpcMethod)
+    (:to :game-platform-edge/EdgeDeployment)
+    (:foreign-key :game-platform-edge/methodId))
+
+  (action :game-platform-edge/register-xrpc-method
+    (:target :game-platform-edge/XrpcMethod)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new XRPC method declaration in the edge contract surface."))
+
+  (action :game-platform-edge/activate-game-process
+    (:target :game-platform-edge/GameProcess)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a BPMN-named game process as active in the edge routing table."))
+
+  (action :game-platform-edge/promote-edge-deployment
+    (:target :game-platform-edge/EdgeDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a Cloudflare Worker deployment as production-ready."))
+
+  (action :game-platform-edge/record-frontend-migration
+    (:target :game-platform-edge/FrontendArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a Svelte-to-cljs migration event for a frontend artifact."))
+
+  (action :game-platform-edge/update-blueprint-classification
+    (:target :game-platform-edge/BlueprintDefinition)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the ISIC Rev.5 classification or domain slug for a blueprint entry."))
+
+  (action :game-platform-edge/archive-migration-record
+    (:target :game-platform-edge/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a completed migration record as archived in the registry."))
+
+)
