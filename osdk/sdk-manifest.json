@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-games-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiGames",
+  "ontologySha256": "6f5c53756e85023b7ea1b18db47a088009536c4992a5fb5427645abaf76aa492",
+  "ontologyMetadataSha256": "72e923e2f7999b30d756f904ef18001c2296e0fe37e6291097d256e3c1dd8bec",
+  "sdkTreeSha256": "af2ca08bf6ff4fa6bb008493c49c84122f94558bdbb54bf65cb0ae2f60e07d9a",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "5c61702900383791decbb29a9e652528f0e87fd1cfc99e28bb61859337e44fbe"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "7c7f1225911643a5365a9992dfb6a83444b7f31eea0c4ba3902ec65a3d654e5b"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ef157393b52edbb293c95beb9a8bd3e23dfc613db9647d473bf89817c09393bb"
+    },
+    {
+      "path": "sdk/ontology/actions/activateGameProcess.ts",
+      "sha256": "f5346893df2643b701f0f772f35d05838e9111b50d481a3c7e63aacafdf2610b"
+    },
+    {
+      "path": "sdk/ontology/actions/archiveMigrationRecord.ts",
+      "sha256": "7bb5e0ea697b40e9687632a3631b3ad3bcfa7ae312be621be555169259631d35"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteEdgeDeployment.ts",
+      "sha256": "4d3e7bbe48f60d680d2da29b9ee6ce14fdc8dbbc6c4fef9e5a5fbff9c39e550e"
+    },
+    {
+      "path": "sdk/ontology/actions/recordFrontendMigration.ts",
+      "sha256": "9fadce3994c0f8c528e1f93eb44180310abd17492cb545363a1eed295f01e3de"
+    },
+    {
+      "path": "sdk/ontology/actions/registerXrpcMethod.ts",
+      "sha256": "b6410c0d250b35c8fbe81e30c916a39ec3e564c733bdcb86c31eee1b24d8d24f"
+    },
+    {
+      "path": "sdk/ontology/actions/updateBlueprintClassification.ts",
+      "sha256": "1fa8692bcc5b8e58d18202f54e7ce3e61224d5bb8186fc2e3a268f62db23142e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a1f5acf060fe9858b4cb039a34093a27fbed2647e7dde74f2cb3c94bf4cbd766"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "0c0f2552d9b128acfc74c522120edf3e8783fcb2863f73a9060f15b37a9b8b2b"
+    },
+    {
+      "path": "sdk/ontology/objects/BlueprintDefinition.ts",
+      "sha256": "2e57d1324fbd2a3418d8ae8353a74fa1682ed546699853c8d33fbd0b7e3b33ac"
+    },
+    {
+      "path": "sdk/ontology/objects/EdgeDeployment.ts",
+      "sha256": "411a90a6ec07b7389aa4b6dfdf774d15ea5dc0ea97926317812658fbfe35ec4f"
+    },
+    {
+      "path": "sdk/ontology/objects/FrontendArtifact.ts",
+      "sha256": "74e82d32afd79e1a6d15887015685ec9f8aa1def3a4989faba7a7d0dd809b783"
+    },
+    {
+      "path": "sdk/ontology/objects/GameProcess.ts",
+      "sha256": "0521c51489a48d29eeff4bad1d750cf89a78d2ebae22863ac2fd7878b605661f"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "39c3eac06ce3aa6fcc40b0334ae06e57bc536660c6e2b155dc0be05d5bec3773"
+    },
+    {
+      "path": "sdk/ontology/objects/XrpcMethod.ts",
+      "sha256": "ec541a4e9fb7aa318eb48544bcd23efbeebab1ad6aa8939cf3dd9e12c127a80d"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
