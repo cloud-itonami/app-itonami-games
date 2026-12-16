@@ -17,29 +17,45 @@ import type {
 
 export namespace GameProcess {
   export type PropertyKeys =
-    | 'bpmnElementId'
+    | 'activatedAt'
+    | 'archivedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastModified'
+    | 'ontologyVerificationState'
     | 'processId'
-    | 'processName'
+    | 'processLabel'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly invokedMethods: XrpcMethod.ObjectSet;
+    readonly xrpcMethod: $SingleLinkAccessor<XrpcMethod>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BpmnElementId'
+     *   display name: 'ActivatedAt'
      */
-    readonly bpmnElementId: $PropType['string'] | undefined;
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArchivedAt'
+     */
+    readonly archivedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +71,12 @@ export namespace GameProcess {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -67,27 +89,33 @@ export namespace GameProcess {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastModified'
-     */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProcessId'
      */
-    readonly processId: $PropType['string'];
+    readonly processId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessName'
+     *   display name: 'ProcessLabel'
      */
-    readonly processName: $PropType['string'] | undefined;
+    readonly processLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface GameProcess extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GameProcess';
-  primaryKeyApiName: 'processId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GameProcess.ObjectSet;
     props: GameProcess.Props;
     linksType: GameProcess.Links;
     strictProps: GameProcess.StrictProps;
-    requiredProps: 'processId';
+    requiredProps: 'entityId';
     apiName: 'GameProcess';
-    description: 'A BPMN-named process from bpmn/games.bpmn representing one of the eight game-platform workflows.';
+    description: 'BPMN-defined process node representing one of the eight game-platform workflows (title management, scoring, leaderboard, session tracking, achievement unlocking).';
     displayName: 'Game Process';
     icon: {
       type: 'blueprint';
@@ -139,24 +167,36 @@ export interface GameProcess extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      invokedMethods: $ObjectMetadata.Link<XrpcMethod, true>;
+      xrpcMethod: $ObjectMetadata.Link<XrpcMethod, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'processId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BpmnElementId'
+       *   display name: 'ActivatedAt'
        */
-      bpmnElementId: $PropertyDef<'string', 'nullable', 'single'>;
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArchivedAt'
+       */
+      archivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,6 +212,12 @@ export interface GameProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -184,27 +230,33 @@ export interface GameProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastModified'
-       */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProcessId'
        */
-      processId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      processId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessName'
+       *   display name: 'ProcessLabel'
        */
-      processName: $PropertyDef<'string', 'nullable', 'single'>;
+      processLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface GameProcess extends $ObjectTypeDefinition {
     };
     rid: 'ri.GameProcess';
     status: 'ACTIVE';
-    titleProperty: 'processId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const GameProcess = {
   type: 'object',
   apiName: 'GameProcess',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'processId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GameProcess',

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerXrpcMethod {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,26 +29,20 @@ export namespace registerXrpcMethod {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    forwardTarget: {
-      displayName: 'ForwardTarget';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    httpMethod: {
-      displayName: 'HttpMethod';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,20 +53,32 @@ export namespace registerXrpcMethod {
       nullable: false;
       type: 'boolean';
     };
-    methodId: {
-      displayName: 'MethodId';
+    methodLabel: {
+      displayName: 'MethodLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    methodName: {
-      displayName: 'MethodName';
+    methodNsid: {
+      displayName: 'MethodNsid';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    processId: {
-      displayName: 'ProcessId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace registerXrpcMethod {
   };
 
   /**
-   * Registers a new XRPC method declaration in the edge contract surface.
+   * Registers a new XRPC method contract with its NSID, validation digest, and execution mode configuration.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly forwardTarget?: ActionParam.PrimitiveType<'string'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly httpMethod: ActionParam.PrimitiveType<'string'>;
-
     readonly isImplemented: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly methodId: ActionParam.PrimitiveType<'string'>;
+    readonly methodLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly methodName: ActionParam.PrimitiveType<'string'>;
+    readonly methodNsid: ActionParam.PrimitiveType<'string'>;
 
-    readonly processId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerXrpcMethod {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new XRPC method declaration in the edge contract surface.
+     * Registers a new XRPC method contract with its NSID, validation digest, and execution mode configuration.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerXrpcMethod.Params,
@@ -132,29 +148,31 @@ export namespace registerXrpcMethod {
 }
 
 /**
- * Registers a new XRPC method declaration in the edge contract surface.
+ * Registers a new XRPC method contract with its NSID, validation digest, and execution mode configuration.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [forwardTarget]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} httpMethod
  * @param {ActionParam.PrimitiveType<"boolean">} isImplemented
- * @param {ActionParam.PrimitiveType<"string">} methodId
- * @param {ActionParam.PrimitiveType<"string">} methodName
- * @param {ActionParam.PrimitiveType<"string">} [processId]
+ * @param {ActionParam.PrimitiveType<"string">} methodLabel
+ * @param {ActionParam.PrimitiveType<"string">} methodNsid
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerXrpcMethod extends ActionDefinition<registerXrpcMethod.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerXrpcMethod';
-    description: 'Registers a new XRPC method declaration in the edge contract surface.';
+    description: 'Registers a new XRPC method contract with its NSID, validation digest, and execution mode configuration.';
     displayName: 'Register XRPC Method';
     modifiedEntities: {
       XrpcMethod: {

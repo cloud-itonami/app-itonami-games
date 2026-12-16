@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FrontendArtifact } from './FrontendArtifact.js';
 import type { BlueprintDefinition } from './BlueprintDefinition.js';
-import type { XrpcMethod } from './XrpcMethod.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +18,35 @@ import type {
 
 export namespace EdgeDeployment {
   export type PropertyKeys =
-    | 'blueprintId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deployedAt'
     | 'deploymentId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProduction'
-    | 'methodId'
-    | 'runtime'
+    | 'isPromoted'
+    | 'mcpRouterHost'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'repositoryAnchorId'
+    | 'runtimeVersion'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerName';
 
   export interface Links {
-    readonly classifyingBlueprint: $SingleLinkAccessor<BlueprintDefinition>;
-    readonly forwardingMethods: $SingleLinkAccessor<XrpcMethod>;
-    readonly servedArtifacts: FrontendArtifact.ObjectSet;
+    readonly blueprintDefinition: $SingleLinkAccessor<BlueprintDefinition>;
+    readonly frontendArtifacts: FrontendArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BlueprintId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly blueprintId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,21 +56,21 @@ export namespace EdgeDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'DeployedAt'
-     */
-    readonly deployedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'DeploymentId'
      */
-    readonly deploymentId: $PropType['string'];
+    readonly deploymentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -85,21 +86,39 @@ export namespace EdgeDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'IsProduction'
+     *   display name: 'IsPromoted'
      */
-    readonly isProduction: $PropType['boolean'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MethodId'
+     *   display name: 'McpRouterHost'
      */
-    readonly methodId: $PropType['string'] | undefined;
+    readonly mcpRouterHost: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Runtime'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runtime: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PromotedAt'
+     */
+    readonly promotedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuntimeVersion'
+     */
+    readonly runtimeVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,16 +158,16 @@ export interface EdgeDeployment extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EdgeDeployment';
-  primaryKeyApiName: 'deploymentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EdgeDeployment.ObjectSet;
     props: EdgeDeployment.Props;
     linksType: EdgeDeployment.Links;
     strictProps: EdgeDeployment.StrictProps;
-    requiredProps: 'deploymentId';
+    requiredProps: 'entityId';
     apiName: 'EdgeDeployment';
-    description: 'A Cloudflare Worker deployment that serves the static self-description page and proxies XRPC calls.';
+    description: 'Cloudflare Worker deployment record for the games edge, tracking promotion state, runtime configuration, and Wrangler settings.';
     displayName: 'Edge Deployment';
     icon: {
       type: 'blueprint';
@@ -157,26 +176,25 @@ export interface EdgeDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifyingBlueprint: $ObjectMetadata.Link<BlueprintDefinition, false>;
-      forwardingMethods: $ObjectMetadata.Link<XrpcMethod, false>;
-      servedArtifacts: $ObjectMetadata.Link<FrontendArtifact, true>;
+      blueprintDefinition: $ObjectMetadata.Link<BlueprintDefinition, false>;
+      frontendArtifacts: $ObjectMetadata.Link<FrontendArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'deploymentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BlueprintId'
+       *   display name: 'CanonicalTargetId'
        */
-      blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,21 +204,21 @@ export interface EdgeDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeployedAt'
-       */
-      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'DeploymentId'
        */
-      deploymentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      deploymentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +234,39 @@ export interface EdgeDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProduction'
+       *   display name: 'IsPromoted'
        */
-      isProduction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MethodId'
+       *   display name: 'McpRouterHost'
        */
-      methodId: $PropertyDef<'string', 'nullable', 'single'>;
+      mcpRouterHost: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Runtime'
+       *   display name: 'OntologyVerificationState'
        */
-      runtime: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PromotedAt'
+       */
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuntimeVersion'
+       */
+      runtimeVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,7 +288,7 @@ export interface EdgeDeployment extends $ObjectTypeDefinition {
     };
     rid: 'ri.EdgeDeployment';
     status: 'ACTIVE';
-    titleProperty: 'deploymentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +298,7 @@ export const EdgeDeployment = {
   type: 'object',
   apiName: 'EdgeDeployment',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'deploymentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EdgeDeployment',

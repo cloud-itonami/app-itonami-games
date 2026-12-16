@@ -17,30 +17,34 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'byteSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'fileCount'
     | 'governanceStatus'
-    | 'migratedAt'
-    | 'migrationId'
+    | 'isArchived'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourcePath'
+    | 'sourceRepo'
     | 'sourceRevision'
+    | 'totalBytes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producedArtifacts: FrontendArtifact.ObjectSet;
+    readonly frontendArtifacts: FrontendArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,6 +57,12 @@ export namespace MigrationRecord {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,15 +84,21 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'MigratedAt'
+     *   display name: 'IsArchived'
      */
-    readonly migratedAt: $PropType['timestamp'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +108,21 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'SourceRepo'
+     */
+    readonly sourceRepo: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SourceRevision'
      */
     readonly sourceRevision: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalBytes'
+     */
+    readonly totalBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +156,16 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MigrationRecord';
-  primaryKeyApiName: 'migrationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MigrationRecord.ObjectSet;
     props: MigrationRecord.Props;
     linksType: MigrationRecord.Links;
     strictProps: MigrationRecord.StrictProps;
-    requiredProps: 'migrationId';
+    requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record from migration.edn tracking the extraction of this app from etzhayyim/root.';
+    description: 'Record of a source-to-target repository migration, tracking provenance, file counts, byte totals, and archival state.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,24 +174,24 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedArtifacts: $ObjectMetadata.Link<FrontendArtifact, true>;
+      frontendArtifacts: $ObjectMetadata.Link<FrontendArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'migrationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'CanonicalTargetId'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +204,12 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +231,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MigratedAt'
+       *   display name: 'IsArchived'
        */
-      migratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +255,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'SourceRepo'
+       */
+      sourceRepo: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SourceRevision'
        */
       sourceRevision: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalBytes'
+       */
+      totalBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +285,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.MigrationRecord';
     status: 'ACTIVE';
-    titleProperty: 'migrationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const MigrationRecord = {
   type: 'object',
   apiName: 'MigrationRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'migrationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MigrationRecord',

@@ -18,32 +18,53 @@ import type {
 
 export namespace FrontendArtifact {
   export type PropertyKeys =
-    | 'artifactId'
+    | 'artifactPath'
+    | 'buildTool'
+    | 'bundleSizeBytes'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deploymentId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'filePath'
+    | 'framework'
     | 'governanceStatus'
     | 'isMigrated'
-    | 'language'
-    | 'migrationDate'
-    | 'migrationId'
+    | 'migrationAdoptedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingMigration: $SingleLinkAccessor<MigrationRecord>;
-    readonly servingDeployment: $SingleLinkAccessor<EdgeDeployment>;
+    readonly edgeDeployment: $SingleLinkAccessor<EdgeDeployment>;
+    readonly migrationRecord: $SingleLinkAccessor<MigrationRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'ArtifactPath'
      */
-    readonly artifactId: $PropType['string'];
+    readonly artifactPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildTool'
+     */
+    readonly buildTool: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BundleSizeBytes'
+     */
+    readonly bundleSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +74,15 @@ export namespace FrontendArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'DeploymentId'
-     */
-    readonly deploymentId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -71,9 +92,9 @@ export namespace FrontendArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
+     *   display name: 'Framework'
      */
-    readonly filePath: $PropType['string'] | undefined;
+    readonly framework: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +110,21 @@ export namespace FrontendArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'Language'
+     *   display name: 'MigrationAdoptedAt'
      */
-    readonly language: $PropType['string'] | undefined;
+    readonly migrationAdoptedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly migrationId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +158,16 @@ export interface FrontendArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FrontendArtifact';
-  primaryKeyApiName: 'artifactId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FrontendArtifact.ObjectSet;
     props: FrontendArtifact.Props;
     linksType: FrontendArtifact.Links;
     strictProps: FrontendArtifact.StrictProps;
-    requiredProps: 'artifactId';
+    requiredProps: 'entityId';
     apiName: 'FrontendArtifact';
-    description: 'A build artifact or source file in the appview frontend (reagent/re-frame view migrated from SvelteKit per ADR-2608260900).';
+    description: 'Record tracking a frontend build artifact, including its framework origin (Svelte or ClojureScript), build tool, and migration state.';
     displayName: 'Frontend Artifact';
     icon: {
       type: 'blueprint';
@@ -155,25 +176,43 @@ export interface FrontendArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingMigration: $ObjectMetadata.Link<MigrationRecord, false>;
-      servingDeployment: $ObjectMetadata.Link<EdgeDeployment, false>;
+      edgeDeployment: $ObjectMetadata.Link<EdgeDeployment, false>;
+      migrationRecord: $ObjectMetadata.Link<MigrationRecord, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'artifactId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'ArtifactPath'
        */
-      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildTool'
+       */
+      buildTool: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BundleSizeBytes'
+       */
+      bundleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +222,15 @@ export interface FrontendArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeploymentId'
-       */
-      deploymentId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,9 +240,9 @@ export interface FrontendArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
+       *   display name: 'Framework'
        */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
+      framework: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +258,21 @@ export interface FrontendArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Language'
+       *   display name: 'MigrationAdoptedAt'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationAdoptedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationDate'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'RepositoryAnchorId'
        */
-      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +288,7 @@ export interface FrontendArtifact extends $ObjectTypeDefinition {
     };
     rid: 'ri.FrontendArtifact';
     status: 'ACTIVE';
-    titleProperty: 'artifactId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +298,7 @@ export const FrontendArtifact = {
   type: 'object',
   apiName: 'FrontendArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'artifactId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FrontendArtifact',
