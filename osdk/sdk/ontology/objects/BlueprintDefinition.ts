@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { XrpcMethod } from './XrpcMethod.js';
 import type { EdgeDeployment } from './EdgeDeployment.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,18 +22,25 @@ export namespace BlueprintDefinition {
   export type PropertyKeys =
     | 'blueprintId'
     | 'blueprintName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'domainSlug'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isicCode'
-    | 'registryVersion'
+    | 'isicRev5Code'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceRevision'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classifiedDeployments: EdgeDeployment.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly edgeDeployments: EdgeDeployment.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly xrpcMethods: XrpcMethod.ObjectSet;
   }
 
   export interface Props {
@@ -39,13 +49,19 @@ export namespace BlueprintDefinition {
      *
      *   display name: 'BlueprintId'
      */
-    readonly blueprintId: $PropType['string'];
+    readonly blueprintId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'BlueprintName'
      */
     readonly blueprintName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,6 +83,12 @@ export namespace BlueprintDefinition {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,15 +101,27 @@ export namespace BlueprintDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'IsicCode'
+     *   display name: 'IsicRev5Code'
      */
-    readonly isicCode: $PropType['string'] | undefined;
+    readonly isicRev5Code: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistryVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registryVersion: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRevision'
+     */
+    readonly sourceRevision: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +155,16 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BlueprintDefinition';
-  primaryKeyApiName: 'blueprintId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BlueprintDefinition.ObjectSet;
     props: BlueprintDefinition.Props;
     linksType: BlueprintDefinition.Links;
     strictProps: BlueprintDefinition.StrictProps;
-    requiredProps: 'blueprintId';
+    requiredProps: 'entityId';
     apiName: 'BlueprintDefinition';
-    description: 'The itonami blueprint.edn entry that classifies this repository in the registry catalog (ISIC Rev.5 6211).';
+    description: 'Top-level blueprint record declaring the domain identity, ISIC classification, and governance scope for the games edge.';
     displayName: 'Blueprint Definition';
     icon: {
       type: 'blueprint';
@@ -139,16 +173,19 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifiedDeployments: $ObjectMetadata.Link<EdgeDeployment, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      edgeDeployments: $ObjectMetadata.Link<EdgeDeployment, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      xrpcMethods: $ObjectMetadata.Link<XrpcMethod, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'blueprintId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -156,13 +193,19 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
        *
        *   display name: 'BlueprintId'
        */
-      blueprintId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'BlueprintName'
        */
       blueprintName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,6 +227,12 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -196,15 +245,27 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicCode'
+       *   display name: 'IsicRev5Code'
        */
-      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistryVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      registryVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRevision'
+       */
+      sourceRevision: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +281,7 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
     };
     rid: 'ri.BlueprintDefinition';
     status: 'ACTIVE';
-    titleProperty: 'blueprintId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +291,7 @@ export const BlueprintDefinition = {
   type: 'object',
   apiName: 'BlueprintDefinition',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'blueprintId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BlueprintDefinition',

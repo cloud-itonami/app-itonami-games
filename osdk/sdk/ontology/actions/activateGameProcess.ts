@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateGameProcess {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bpmnElementId: {
-      displayName: 'BpmnElementId';
+    activatedAt: {
+      displayName: 'ActivatedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    archivedAt: {
+      displayName: 'ArchivedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,6 +41,12 @@ export namespace activateGameProcess {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,17 +59,11 @@ export namespace activateGameProcess {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastModified: {
-      displayName: 'LastModified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     processId: {
       displayName: 'ProcessId';
@@ -59,8 +71,20 @@ export namespace activateGameProcess {
       nullable: false;
       type: 'string';
     };
-    processName: {
-      displayName: 'ProcessName';
+    processLabel: {
+      displayName: 'ProcessLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,26 +104,34 @@ export namespace activateGameProcess {
   };
 
   /**
-   * Marks a BPMN-named game process as active in the edge routing table.
+   * Transitions a game process from draft to active status, recording the activation timestamp.
    */
   export interface Params {
-    readonly bpmnElementId: ActionParam.PrimitiveType<'string'>;
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly archivedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly processId: ActionParam.PrimitiveType<'string'>;
 
-    readonly processName: ActionParam.PrimitiveType<'string'>;
+    readonly processLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace activateGameProcess {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a BPMN-named game process as active in the edge routing table.
+     * Transitions a game process from draft to active status, recording the activation timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateGameProcess.Params,
@@ -124,28 +156,32 @@ export namespace activateGameProcess {
 }
 
 /**
- * Marks a BPMN-named game process as active in the edge routing table.
+ * Transitions a game process from draft to active status, recording the activation timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bpmnElementId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [archivedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} processId
- * @param {ActionParam.PrimitiveType<"string">} processName
+ * @param {ActionParam.PrimitiveType<"string">} processLabel
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateGameProcess extends ActionDefinition<activateGameProcess.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateGameProcess';
-    description: 'Marks a BPMN-named game process as active in the edge routing table.';
+    description: 'Transitions a game process from draft to active status, recording the activation timestamp.';
     displayName: 'Activate Game Process';
     modifiedEntities: {
       GameProcess: {

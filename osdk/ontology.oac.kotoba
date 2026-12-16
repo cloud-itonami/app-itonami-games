@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.gameplatformedge.ontology
+(ontology cloud.itonami.itonamigamesedge.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-games")
-  (:iri-base "https://itonami.cloud/ns/game-platform-edge#")
+  (:iri-base "https://itonami.cloud/ns/itonami-games-edge#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :game-platform-edge/XrpcMethod
+  (class :itonami-games-edge/BlueprintDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:game-platform-edge/DomainGovernedArtifact])
-    (:primary-key :game-platform-edge/methodId)
-    (:required [:game-platform-edge/methodId :game-platform-edge/methodName :game-platform-edge/httpMethod :game-platform-edge/isImplemented :game-platform-edge/forwardTarget :game-platform-edge/processId])
-    (:invariant "Every XrpcMethod must have isImplemented=false and a non-empty forwardTarget.")
-    (:meaning "Defines the boundary between the edge proxy and the MCP router; no method implementation exists within this ontology scope."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-games-edge/entityId)
+    (:required [:itonami-games-edge/entityId :itonami-games-edge/blueprintId :itonami-games-edge/blueprintName :itonami-games-edge/isicRev5Code :itonami-games-edge/domainSlug :itonami-games-edge/sourceRevision])
+    (:invariant "Every BlueprintDefinition must carry a valid ISIC Rev.5 code and a non-empty domainSlug before any XrpcMethod or EdgeDeployment can be linke")
+    (:meaning "governor"))
 
-  (class :game-platform-edge/GameProcess
+  (class :itonami-games-edge/XrpcMethod
     (:extends [:kotoba/Resource])
-    (:implements [:game-platform-edge/DomainGovernedArtifact])
-    (:primary-key :game-platform-edge/processId)
-    (:required [:game-platform-edge/processId :game-platform-edge/processName :game-platform-edge/bpmnElementId :game-platform-edge/isActive :game-platform-edge/lastModified])
-    (:invariant "A GameProcess with isActive=true must have at least one linked XrpcMethod.")
-    (:meaning "Ensures BPMN process definitions in games.bpmn are tracked and their activation state is consistent with the edge routing configuration."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-games-edge/entityId)
+    (:required [:itonami-games-edge/entityId :itonami-games-edge/methodNsid :itonami-games-edge/methodLabel :itonami-games-edge/isImplemented :itonami-games-edge/registeredAt])
+    (:invariant "An XrpcMethod with isImplemented=false must have a non-null validationDigest and egressPermitted must be explicitly set; null values are rej")
+    (:meaning "validator"))
 
-  (class :game-platform-edge/EdgeDeployment
+  (class :itonami-games-edge/GameProcess
     (:extends [:kotoba/Resource])
-    (:implements [:game-platform-edge/DomainGovernedArtifact])
-    (:primary-key :game-platform-edge/deploymentId)
-    (:required [:game-platform-edge/deploymentId :game-platform-edge/workerName :game-platform-edge/runtime :game-platform-edge/isProduction :game-platform-edge/deployedAt :game-platform-edge/blueprintId :game-platform-edge/methodId])
-    (:invariant "An EdgeDeployment must have exactly one workerName and isProduction must be explicitly set.")
-    (:meaning "Models the Cloudflare Worker deployment topology and its relationship to frontend artifacts and XRPC forwarding targets."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-games-edge/entityId)
+    (:required [:itonami-games-edge/entityId :itonami-games-edge/processId :itonami-games-edge/processLabel :itonami-games-edge/status :itonami-games-edge/activatedAt :itonami-games-edge/archivedAt])
+    (:invariant "A GameProcess may transition draft→active→archived but never active→draft; archivedAt must be null while status is active.")
+    (:meaning "state-machine"))
 
-  (class :game-platform-edge/FrontendArtifact
+  (class :itonami-games-edge/EdgeDeployment
     (:extends [:kotoba/Resource])
-    (:implements [:game-platform-edge/DomainGovernedArtifact])
-    (:primary-key :game-platform-edge/artifactId)
-    (:required [:game-platform-edge/artifactId :game-platform-edge/filePath :game-platform-edge/language :game-platform-edge/isMigrated :game-platform-edge/migrationDate :game-platform-edge/deploymentId :game-platform-edge/migrationId])
-    (:invariant "A FrontendArtifact with isMigrated=true must have a non-null migrationDate and a linked MigrationRecord.")
-    (:meaning "Tracks the origin and migration history of frontend artifacts from the source repository etzhayyim/root."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-games-edge/entityId)
+    (:required [:itonami-games-edge/entityId :itonami-games-edge/deploymentId :itonami-games-edge/workerName :itonami-games-edge/isPromoted :itonami-games-edge/promotedAt :itonami-games-edge/runtimeVersion :itonami-games-edge/mcpRouterHost])
+    (:invariant "An EdgeDeployment cannot be promoted (isPromoted=true) unless its blueprintDefinition link exists and the linked blueprint has a valid ISIC")
+    (:meaning "gatekeeper"))
 
-  (class :game-platform-edge/BlueprintDefinition
+  (class :itonami-games-edge/FrontendArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:game-platform-edge/DomainGovernedArtifact])
-    (:primary-key :game-platform-edge/blueprintId)
-    (:required [:game-platform-edge/blueprintId :game-platform-edge/blueprintName :game-platform-edge/isicCode :game-platform-edge/domainSlug :game-platform-edge/registryVersion])
-    (:invariant "A BlueprintDefinition must have a valid isicCode matching the pattern '^[0-9]{4,5}$'.")
-    (:meaning "Enforces ISIC Rev.5 classification consistency across blueprint definitions and their associated deployments."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-games-edge/entityId)
+    (:required [:itonami-games-edge/entityId :itonami-games-edge/artifactPath :itonami-games-edge/framework :itonami-games-edge/buildTool :itonami-games-edge/isMigrated :itonami-games-edge/migrationAdoptedAt :itonami-games-edge/bundleSizeBytes])
+    (:invariant "A MigrationRecord must have a non-empty sourceRevision and fileCount > 0; once isArchived=true, no property mutation is permitted.")
+    (:meaning "provenance"))
 
-  (class :game-platform-edge/MigrationRecord
+  (class :itonami-games-edge/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:game-platform-edge/DomainGovernedArtifact])
-    (:primary-key :game-platform-edge/migrationId)
-    (:required [:game-platform-edge/migrationId :game-platform-edge/sourceRevision :game-platform-edge/sourcePath :game-platform-edge/fileCount :game-platform-edge/byteSize :game-platform-edge/migratedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-games-edge/entityId)
+    (:required [:itonami-games-edge/entityId :itonami-games-edge/sourceRepo :itonami-games-edge/sourcePath :itonami-games-edge/sourceRevision :itonami-games-edge/fileCount :itonami-games-edge/totalBytes :itonami-games-edge/isArchived])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record from migration.edn tracking the extraction of this app from etzhayyim/root."))
+    (:meaning "Record of a source-to-target repository migration, tracking provenance, file counts, byte totals, and archival state."))
 
-  (relation :game-platform-edge/processInvokesMethod
-    (:from :game-platform-edge/GameProcess)
-    (:to :game-platform-edge/XrpcMethod)
-    (:foreign-key :game-platform-edge/processId))
+  (relation :itonami-games-edge/blueprintDefinesXrpcMethod
+    (:from :itonami-games-edge/BlueprintDefinition)
+    (:to :itonami-games-edge/XrpcMethod)
+    (:foreign-key :itonami-games-edge/entityId))
 
-  (relation :game-platform-edge/deploymentServesArtifact
-    (:from :game-platform-edge/EdgeDeployment)
-    (:to :game-platform-edge/FrontendArtifact)
-    (:foreign-key :game-platform-edge/deploymentId))
+  (relation :itonami-games-edge/xrpcMethodDrivesGameProcess
+    (:from :itonami-games-edge/XrpcMethod)
+    (:to :itonami-games-edge/GameProcess)
+    (:foreign-key :itonami-games-edge/entityId))
 
-  (relation :game-platform-edge/blueprintClassifiesDeployment
-    (:from :game-platform-edge/BlueprintDefinition)
-    (:to :game-platform-edge/EdgeDeployment)
-    (:foreign-key :game-platform-edge/blueprintId))
+  (relation :itonami-games-edge/edgeDeploymentHostsFrontendArtifact
+    (:from :itonami-games-edge/EdgeDeployment)
+    (:to :itonami-games-edge/FrontendArtifact)
+    (:foreign-key :itonami-games-edge/entityId))
 
-  (relation :game-platform-edge/migrationProducedArtifact
-    (:from :game-platform-edge/MigrationRecord)
-    (:to :game-platform-edge/FrontendArtifact)
-    (:foreign-key :game-platform-edge/migrationId))
+  (relation :itonami-games-edge/migrationRecordProducesFrontendArtifact
+    (:from :itonami-games-edge/MigrationRecord)
+    (:to :itonami-games-edge/FrontendArtifact)
+    (:foreign-key :itonami-games-edge/entityId))
 
-  (relation :game-platform-edge/methodForwardedToDeployment
-    (:from :game-platform-edge/XrpcMethod)
-    (:to :game-platform-edge/EdgeDeployment)
-    (:foreign-key :game-platform-edge/methodId))
+  (relation :itonami-games-edge/blueprintGovernsEdgeDeployment
+    (:from :itonami-games-edge/BlueprintDefinition)
+    (:to :itonami-games-edge/EdgeDeployment)
+    (:foreign-key :itonami-games-edge/entityId))
 
-  (action :game-platform-edge/register-xrpc-method
-    (:target :game-platform-edge/XrpcMethod)
+  (cross-relation :itonami-games-edge/itonamiGamesEdgeToRepositoryAnchor
+    (:from :itonami-games-edge/BlueprintDefinition)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-games-edge/repositoryAnchorId))
+
+  (cross-relation :itonami-games-edge/itonamiGamesEdgeToCanonicalParent
+    (:from :itonami-games-edge/BlueprintDefinition)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-games-edge/canonicalTargetId))
+
+  (action :itonami-games-edge/activate-game-process
+    (:target :itonami-games-edge/GameProcess)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new XRPC method declaration in the edge contract surface."))
+    (:meaning "Transitions a game process from draft to active status, recording the activation timestamp."))
 
-  (action :game-platform-edge/activate-game-process
-    (:target :game-platform-edge/GameProcess)
+  (action :itonami-games-edge/archive-migration-record
+    (:target :itonami-games-edge/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a BPMN-named game process as active in the edge routing table."))
+    (:meaning "Marks a migration record as archived, preventing further edits and recording the archival timestamp."))
 
-  (action :game-platform-edge/promote-edge-deployment
-    (:target :game-platform-edge/EdgeDeployment)
+  (action :itonami-games-edge/promote-edge-deployment
+    (:target :itonami-games-edge/EdgeDeployment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Flags a Cloudflare Worker deployment as production-ready."))
+    (:meaning "Promotes an edge deployment to production, setting the isPromoted flag and recording the promotion timestamp."))
 
-  (action :game-platform-edge/record-frontend-migration
-    (:target :game-platform-edge/FrontendArtifact)
+  (action :itonami-games-edge/record-frontend-migration
+    (:target :itonami-games-edge/FrontendArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a Svelte-to-cljs migration event for a frontend artifact."))
+    (:meaning "Records a Svelte-to-ClojureScript migration event on a frontend artifact, setting isMigrated and migrationAdoptedAt."))
 
-  (action :game-platform-edge/update-blueprint-classification
-    (:target :game-platform-edge/BlueprintDefinition)
+  (action :itonami-games-edge/register-xrpc-method
+    (:target :itonami-games-edge/XrpcMethod)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates the ISIC Rev.5 classification or domain slug for a blueprint entry."))
+    (:meaning "Registers a new XRPC method contract with its NSID, validation digest, and execution mode configuration."))
 
-  (action :game-platform-edge/archive-migration-record
-    (:target :game-platform-edge/MigrationRecord)
+  (action :itonami-games-edge/update-blueprint-classification
+    (:target :itonami-games-edge/BlueprintDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a completed migration record as archived in the registry."))
+    (:meaning "Updates the ISIC Rev.5 classification code and domain slug on a blueprint definition record."))
 
 )

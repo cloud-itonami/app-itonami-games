@@ -11,10 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordFrontendMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
+    artifactPath: {
+      displayName: 'ArtifactPath';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    buildTool: {
+      displayName: 'BuildTool';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    bundleSizeBytes: {
+      displayName: 'BundleSizeBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,17 +41,17 @@ export namespace recordFrontendMigration {
       nullable: false;
       type: 'timestamp';
     };
-    deploymentId: {
-      displayName: 'DeploymentId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,8 +59,8 @@ export namespace recordFrontendMigration {
       nullable: false;
       type: 'string';
     };
-    filePath: {
-      displayName: 'FilePath';
+    framework: {
+      displayName: 'Framework';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -56,23 +74,23 @@ export namespace recordFrontendMigration {
     isMigrated: {
       displayName: 'IsMigrated';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    language: {
-      displayName: 'Language';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    migrationDate: {
-      displayName: 'MigrationDate';
+    migrationAdoptedAt: {
+      displayName: 'MigrationAdoptedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    migrationId: {
-      displayName: 'MigrationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,30 +110,36 @@ export namespace recordFrontendMigration {
   };
 
   /**
-   * Logs a Svelte-to-cljs migration event for a frontend artifact.
+   * Records a Svelte-to-ClojureScript migration event on a frontend artifact, setting isMigrated and migrationAdoptedAt.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly artifactPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly buildTool: ActionParam.PrimitiveType<'string'>;
+
+    readonly bundleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deploymentId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filePath: ActionParam.PrimitiveType<'string'>;
+    readonly framework: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isMigrated: ActionParam.PrimitiveType<'boolean'>;
+    readonly isMigrated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly language: ActionParam.PrimitiveType<'string'>;
+    readonly migrationAdoptedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly migrationDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly migrationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace recordFrontendMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Logs a Svelte-to-cljs migration event for a frontend artifact.
+     * Records a Svelte-to-ClojureScript migration event on a frontend artifact, setting isMigrated and migrationAdoptedAt.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordFrontendMigration.Params,
@@ -140,30 +164,33 @@ export namespace recordFrontendMigration {
 }
 
 /**
- * Logs a Svelte-to-cljs migration event for a frontend artifact.
+ * Records a Svelte-to-ClojureScript migration event on a frontend artifact, setting isMigrated and migrationAdoptedAt.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} artifactPath
+ * @param {ActionParam.PrimitiveType<"string">} buildTool
+ * @param {ActionParam.PrimitiveType<"integer">} [bundleSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [deploymentId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} filePath
+ * @param {ActionParam.PrimitiveType<"string">} framework
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isMigrated
- * @param {ActionParam.PrimitiveType<"string">} language
- * @param {ActionParam.PrimitiveType<"timestamp">} [migrationDate]
- * @param {ActionParam.PrimitiveType<"string">} [migrationId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isMigrated]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [migrationAdoptedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordFrontendMigration extends ActionDefinition<recordFrontendMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordFrontendMigration';
-    description: 'Logs a Svelte-to-cljs migration event for a frontend artifact.';
+    description: 'Records a Svelte-to-ClojureScript migration event on a frontend artifact, setting isMigrated and migrationAdoptedAt.';
     displayName: 'Record Frontend Migration';
     modifiedEntities: {
       FrontendArtifact: {

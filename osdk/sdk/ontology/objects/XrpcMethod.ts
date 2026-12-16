@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { BlueprintDefinition } from './BlueprintDefinition.js';
 import type { GameProcess } from './GameProcess.js';
-import type { EdgeDeployment } from './EdgeDeployment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,33 @@ import type {
 
 export namespace XrpcMethod {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'forwardTarget'
     | 'governanceStatus'
-    | 'httpMethod'
     | 'isImplemented'
-    | 'methodId'
-    | 'methodName'
-    | 'processId'
+    | 'methodLabel'
+    | 'methodNsid'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly forwardedToDeployments: EdgeDeployment.ObjectSet;
-    readonly invokingProcesses: $SingleLinkAccessor<GameProcess>;
+    readonly blueprintDefinition: $SingleLinkAccessor<BlueprintDefinition>;
+    readonly gameProcesses: GameProcess.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +60,15 @@ export namespace XrpcMethod {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ForwardTarget'
+     *   display name: 'ExecutionMode'
      */
-    readonly forwardTarget: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +78,39 @@ export namespace XrpcMethod {
     /**
      *   property status: active
      *
-     *   display name: 'HttpMethod'
-     */
-    readonly httpMethod: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsImplemented'
      */
     readonly isImplemented: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MethodId'
+     *   display name: 'MethodLabel'
      */
-    readonly methodId: $PropType['string'];
+    readonly methodLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MethodName'
+     *   display name: 'MethodNsid'
      */
-    readonly methodName: $PropType['string'] | undefined;
+    readonly methodNsid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly processId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +144,16 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'XrpcMethod';
-  primaryKeyApiName: 'methodId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: XrpcMethod.ObjectSet;
     props: XrpcMethod.Props;
     linksType: XrpcMethod.Links;
     strictProps: XrpcMethod.StrictProps;
-    requiredProps: 'methodId';
+    requiredProps: 'entityId';
     apiName: 'XrpcMethod';
-    description: 'A single XRPC method declared in the edge contract (e.g. getGameTitles, postScores). The method is not implemented in this repo; it is forwarded to an MCP router.';
+    description: 'Contract record for one of the eight XRPC methods exposed by the games edge (titles, scores, leaderboards, play sessions, achievements, etc.).';
     displayName: 'XRPC Method';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      forwardedToDeployments: $ObjectMetadata.Link<EdgeDeployment, true>;
-      invokingProcesses: $ObjectMetadata.Link<GameProcess, false>;
+      blueprintDefinition: $ObjectMetadata.Link<BlueprintDefinition, false>;
+      gameProcesses: $ObjectMetadata.Link<GameProcess, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'methodId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +196,15 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ForwardTarget'
+       *   display name: 'ExecutionMode'
        */
-      forwardTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +214,39 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HttpMethod'
-       */
-      httpMethod: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsImplemented'
        */
       isImplemented: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MethodId'
+       *   display name: 'MethodLabel'
        */
-      methodId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      methodLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MethodName'
+       *   display name: 'MethodNsid'
        */
-      methodName: $PropertyDef<'string', 'nullable', 'single'>;
+      methodNsid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessId'
+       *   display name: 'OntologyVerificationState'
        */
-      processId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +262,7 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
     };
     rid: 'ri.XrpcMethod';
     status: 'ACTIVE';
-    titleProperty: 'methodId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +272,7 @@ export const XrpcMethod = {
   type: 'object',
   apiName: 'XrpcMethod',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'methodId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.XrpcMethod',

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-games under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objBlueprintDefinition = defineObject({
+  apiName: "BlueprintDefinition",
+  displayName: "Blueprint Definition",
+  pluralDisplayName: "Blueprint Definitions",
+  description: "Top-level blueprint record declaring the domain identity, ISIC classification, and governance scope for the games edge.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    blueprintId: str(),
+    blueprintName: str(),
+    isicRev5Code: str(),
+    domainSlug: str(),
+    sourceRevision: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objXrpcMethod = defineObject({
   apiName: "XrpcMethod",
   displayName: "XRPC Method",
   pluralDisplayName: "XRPC Methods",
-  description: "A single XRPC method declared in the edge contract (e.g. getGameTitles, postScores). The method is not implemented in this repo; it is forwarded to an MCP router.",
-  primaryKeyPropertyApiName: "methodId",
-  titlePropertyApiName: "methodId",
+  description: "Contract record for one of the eight XRPC methods exposed by the games edge (titles, scores, leaderboards, play sessions, achievements, etc.).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    methodId: str(),
-    methodName: str(),
-    httpMethod: str(),
+    entityId: str(),
+    methodNsid: str(),
+    methodLabel: str(),
     isImplemented: bool(),
-    forwardTarget: str(),
-    processId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,20 +181,24 @@ export const objGameProcess = defineObject({
   apiName: "GameProcess",
   displayName: "Game Process",
   pluralDisplayName: "Game Processes",
-  description: "A BPMN-named process from bpmn/games.bpmn representing one of the eight game-platform workflows.",
-  primaryKeyPropertyApiName: "processId",
-  titlePropertyApiName: "processId",
+  description: "BPMN-defined process node representing one of the eight game-platform workflows (title management, scoring, leaderboard, session tracking, achievement unlocking).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     processId: str(),
-    processName: str(),
-    bpmnElementId: str(),
-    isActive: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    processLabel: str(),
+    status: str(),
+    activatedAt: ts(),
+    archivedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,22 +208,25 @@ export const objEdgeDeployment = defineObject({
   apiName: "EdgeDeployment",
   displayName: "Edge Deployment",
   pluralDisplayName: "Edge Deployments",
-  description: "A Cloudflare Worker deployment that serves the static self-description page and proxies XRPC calls.",
-  primaryKeyPropertyApiName: "deploymentId",
-  titlePropertyApiName: "deploymentId",
+  description: "Cloudflare Worker deployment record for the games edge, tracking promotion state, runtime configuration, and Wrangler settings.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     deploymentId: str(),
     workerName: str(),
-    runtime: str(),
-    isProduction: bool(),
-    deployedAt: ts(),
-    blueprintId: str(),
-    methodId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPromoted: bool(),
+    promotedAt: ts(),
+    runtimeVersion: str(),
+    mcpRouterHost: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,45 +236,25 @@ export const objFrontendArtifact = defineObject({
   apiName: "FrontendArtifact",
   displayName: "Frontend Artifact",
   pluralDisplayName: "Frontend Artifacts",
-  description: "A build artifact or source file in the appview frontend (reagent/re-frame view migrated from SvelteKit per ADR-2608260900).",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
+  description: "Record tracking a frontend build artifact, including its framework origin (Svelte or ClojureScript), build tool, and migration state.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    artifactId: str(),
-    filePath: str(),
-    language: str(),
+    entityId: str(),
+    artifactPath: str(),
+    framework: str(),
+    buildTool: str(),
     isMigrated: bool(),
-    migrationDate: ts(),
-    deploymentId: str(),
-    migrationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBlueprintDefinition = defineObject({
-  apiName: "BlueprintDefinition",
-  displayName: "Blueprint Definition",
-  pluralDisplayName: "Blueprint Definitions",
-  description: "The itonami blueprint.edn entry that classifies this repository in the registry catalog (ISIC Rev.5 6211).",
-  primaryKeyPropertyApiName: "blueprintId",
-  titlePropertyApiName: "blueprintId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    blueprintId: str(),
-    blueprintName: str(),
-    isicCode: str(),
-    domainSlug: str(),
-    registryVersion: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    migrationAdoptedAt: ts(),
+    bundleSizeBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,228 +264,202 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record from migration.edn tracking the extraction of this app from etzhayyim/root.",
-  primaryKeyPropertyApiName: "migrationId",
-  titlePropertyApiName: "migrationId",
+  description: "Record of a source-to-target repository migration, tracking provenance, file counts, byte totals, and archival state.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    migrationId: str(),
-    sourceRevision: str(),
+    entityId: str(),
+    sourceRepo: str(),
     sourcePath: str(),
+    sourceRevision: str(),
     fileCount: int(),
-    byteSize: int(),
-    migratedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalBytes: int(),
+    isArchived: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProcessInvokesMethod = defineLink({
-  apiName: "processInvokesMethod",
-  one: {
-    object: objGameProcess,
-    metadata: {
-      apiName: "invokedMethods",
-      displayName: "invokedMethods",
-      pluralDisplayName: "invokedMethods",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objXrpcMethod,
-    metadata: {
-      apiName: "invokingProcesses",
-      displayName: "invokingProcesses",
-      pluralDisplayName: "invokingProcesses",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "processId",
-});
-
-export const linkDeploymentServesArtifact = defineLink({
-  apiName: "deploymentServesArtifact",
-  one: {
-    object: objEdgeDeployment,
-    metadata: {
-      apiName: "servedArtifacts",
-      displayName: "servedArtifacts",
-      pluralDisplayName: "servedArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFrontendArtifact,
-    metadata: {
-      apiName: "servingDeployment",
-      displayName: "servingDeployment",
-      pluralDisplayName: "servingDeployment",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "deploymentId",
-});
-
-export const linkBlueprintClassifiesDeployment = defineLink({
-  apiName: "blueprintClassifiesDeployment",
+export const linkBlueprintDefinesXrpcMethod = defineLink({
+  apiName: "blueprintDefinesXrpcMethod",
   one: {
     object: objBlueprintDefinition,
     metadata: {
-      apiName: "classifiedDeployments",
-      displayName: "classifiedDeployments",
-      pluralDisplayName: "classifiedDeployments",
+      apiName: "xrpcMethods",
+      displayName: "xrpcMethods",
+      pluralDisplayName: "xrpcMethods",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEdgeDeployment,
+    object: objXrpcMethod,
     metadata: {
-      apiName: "classifyingBlueprint",
-      displayName: "classifyingBlueprint",
-      pluralDisplayName: "classifyingBlueprint",
+      apiName: "blueprintDefinition",
+      displayName: "blueprintDefinition",
+      pluralDisplayName: "blueprintDefinition",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "blueprintId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationProducedArtifact = defineLink({
-  apiName: "migrationProducedArtifact",
+export const linkXrpcMethodDrivesGameProcess = defineLink({
+  apiName: "xrpcMethodDrivesGameProcess",
   one: {
-    object: objMigrationRecord,
+    object: objXrpcMethod,
     metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
+      apiName: "gameProcesses",
+      displayName: "gameProcesses",
+      pluralDisplayName: "gameProcesses",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGameProcess,
+    metadata: {
+      apiName: "xrpcMethod",
+      displayName: "xrpcMethod",
+      pluralDisplayName: "xrpcMethod",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkEdgeDeploymentHostsFrontendArtifact = defineLink({
+  apiName: "edgeDeploymentHostsFrontendArtifact",
+  one: {
+    object: objEdgeDeployment,
+    metadata: {
+      apiName: "frontendArtifacts",
+      displayName: "frontendArtifacts",
+      pluralDisplayName: "frontendArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFrontendArtifact,
     metadata: {
-      apiName: "producingMigration",
-      displayName: "producingMigration",
-      pluralDisplayName: "producingMigration",
+      apiName: "edgeDeployment",
+      displayName: "edgeDeployment",
+      pluralDisplayName: "edgeDeployment",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "migrationId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkMethodForwardedToDeployment = defineLink({
-  apiName: "methodForwardedToDeployment",
+export const linkMigrationRecordProducesFrontendArtifact = defineLink({
+  apiName: "migrationRecordProducesFrontendArtifact",
   one: {
-    object: objXrpcMethod,
+    object: objMigrationRecord,
     metadata: {
-      apiName: "forwardedToDeployments",
-      displayName: "forwardedToDeployments",
-      pluralDisplayName: "forwardedToDeployments",
+      apiName: "frontendArtifacts",
+      displayName: "frontendArtifacts",
+      pluralDisplayName: "frontendArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFrontendArtifact,
+    metadata: {
+      apiName: "migrationRecord",
+      displayName: "migrationRecord",
+      pluralDisplayName: "migrationRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBlueprintGovernsEdgeDeployment = defineLink({
+  apiName: "blueprintGovernsEdgeDeployment",
+  one: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "edgeDeployments",
+      displayName: "edgeDeployments",
+      pluralDisplayName: "edgeDeployments",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objEdgeDeployment,
     metadata: {
-      apiName: "forwardingMethods",
-      displayName: "forwardingMethods",
-      pluralDisplayName: "forwardingMethods",
+      apiName: "blueprintDefinition",
+      displayName: "blueprintDefinition",
+      pluralDisplayName: "blueprintDefinition",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "methodId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionRegisterXrpcMethod = defineCreateObjectAction({
-  objectType: objXrpcMethod,
-  apiName: "register-xrpc-method",
-  displayName: "Register XRPC Method",
-  description: "Registers a new XRPC method declaration in the edge contract surface.",
-  status: "active",
-  parameterConfiguration: {
-    methodId: reqStr(),
-    methodName: reqStr(),
-    httpMethod: reqStr(),
-    isImplemented: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiGamesEdgeToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiGamesEdgeGovernedRecords",
+      displayName: "itonamiGamesEdgeGovernedRecords",
+      pluralDisplayName: "itonamiGamesEdgeGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiGamesEdgeToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiGamesEdgeDomainItems",
+      displayName: "itonamiGamesEdgeDomainItems",
+      pluralDisplayName: "itonamiGamesEdgeDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionActivateGameProcess = defineCreateObjectAction({
   objectType: objGameProcess,
   apiName: "activate-game-process",
   displayName: "Activate Game Process",
-  description: "Marks a BPMN-named game process as active in the edge routing table.",
+  description: "Transitions a game process from draft to active status, recording the activation timestamp.",
   status: "active",
   parameterConfiguration: {
+    entityId: reqStr(),
     processId: reqStr(),
-    processName: reqStr(),
-    bpmnElementId: reqStr(),
-    isActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPromoteEdgeDeployment = defineCreateObjectAction({
-  objectType: objEdgeDeployment,
-  apiName: "promote-edge-deployment",
-  displayName: "Promote Edge Deployment",
-  description: "Flags a Cloudflare Worker deployment as production-ready.",
-  status: "active",
-  parameterConfiguration: {
-    deploymentId: reqStr(),
-    workerName: reqStr(),
-    runtime: reqStr(),
-    isProduction: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordFrontendMigration = defineCreateObjectAction({
-  objectType: objFrontendArtifact,
-  apiName: "record-frontend-migration",
-  displayName: "Record Frontend Migration",
-  description: "Logs a Svelte-to-cljs migration event for a frontend artifact.",
-  status: "active",
-  parameterConfiguration: {
-    artifactId: reqStr(),
-    filePath: reqStr(),
-    language: reqStr(),
-    isMigrated: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateBlueprintClassification = defineCreateObjectAction({
-  objectType: objBlueprintDefinition,
-  apiName: "update-blueprint-classification",
-  displayName: "Update Blueprint Classification",
-  description: "Updates the ISIC Rev.5 classification or domain slug for a blueprint entry.",
-  status: "active",
-  parameterConfiguration: {
-    blueprintId: reqStr(),
-    blueprintName: reqStr(),
-    isicCode: reqStr(),
-    domainSlug: reqStr(),
+    processLabel: reqStr(),
+    status: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +472,89 @@ export const actionArchiveMigrationRecord = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "archive-migration-record",
   displayName: "Archive Migration Record",
-  description: "Marks a completed migration record as archived in the registry.",
+  description: "Marks a migration record as archived, preventing further edits and recording the archival timestamp.",
   status: "active",
   parameterConfiguration: {
-    migrationId: reqStr(),
-    sourceRevision: reqStr(),
+    entityId: reqStr(),
+    sourceRepo: reqStr(),
     sourcePath: reqStr(),
-    fileCount: reqInt(),
+    sourceRevision: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteEdgeDeployment = defineCreateObjectAction({
+  objectType: objEdgeDeployment,
+  apiName: "promote-edge-deployment",
+  displayName: "Promote Edge Deployment",
+  description: "Promotes an edge deployment to production, setting the isPromoted flag and recording the promotion timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    deploymentId: reqStr(),
+    workerName: reqStr(),
+    isPromoted: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordFrontendMigration = defineCreateObjectAction({
+  objectType: objFrontendArtifact,
+  apiName: "record-frontend-migration",
+  displayName: "Record Frontend Migration",
+  description: "Records a Svelte-to-ClojureScript migration event on a frontend artifact, setting isMigrated and migrationAdoptedAt.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactPath: reqStr(),
+    framework: reqStr(),
+    buildTool: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterXrpcMethod = defineCreateObjectAction({
+  objectType: objXrpcMethod,
+  apiName: "register-xrpc-method",
+  displayName: "Register XRPC Method",
+  description: "Registers a new XRPC method contract with its NSID, validation digest, and execution mode configuration.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    methodNsid: reqStr(),
+    methodLabel: reqStr(),
+    isImplemented: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateBlueprintClassification = defineCreateObjectAction({
+  objectType: objBlueprintDefinition,
+  apiName: "update-blueprint-classification",
+  displayName: "Update Blueprint Classification",
+  description: "Updates the ISIC Rev.5 classification code and domain slug on a blueprint definition record.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    blueprintId: reqStr(),
+    blueprintName: reqStr(),
+    isicRev5Code: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

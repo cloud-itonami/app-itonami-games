@@ -16,7 +16,9 @@ export {
   EdgeDeployment,
   FrontendArtifact,
   GameProcess,
+  RepositoryAnchor,
   MigrationRecord,
+  SekaiShushuDomain,
   XrpcMethod,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
